@@ -1,0 +1,900 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HOOKI</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0E1A16">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0E1A16;--card:#142520;--line:#2A3F36;--line2:#3B5148;--text:#F1EFE8;--muted:#B9C5BE;--accent:#F2B544;--ink:#0E1A16;--tile:#17302A;--bubble:#0A130F}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Instrument Sans',system-ui,sans-serif;min-height:100vh}
+h1,h2,h3,.brand{font-family:'Bricolage Grotesque',sans-serif;margin:0}
+button,select,input{font:inherit}
+button{cursor:pointer}
+.screen{display:none;min-height:100vh;flex-direction:column}
+.screen.on{display:flex}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 24px;border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:24px;letter-spacing:.02em;display:flex;align-items:center;gap:10px}
+.logo{width:30px;height:30px;border-radius:9px;background:var(--accent);display:grid;place-items:center}
+.pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line2);border-radius:999px;padding:6px 14px;font-size:14px;color:#D9D6CB}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.btn{min-height:48px;padding:0 24px;border-radius:12px;border:0;background:var(--accent);color:var(--ink);font-weight:600;font-size:16px}
+.btn.big{min-height:56px;padding:0 32px;font-size:18px;border-radius:14px}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line2)}
+.wrap{max-width:1040px;width:100%;margin:0 auto;padding:40px 24px;display:flex;flex-direction:column;gap:28px}
+.eyebrow{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.hero h1{font-size:clamp(40px,7vw,68px);line-height:1.03;letter-spacing:-.02em}
+.hero p{font-size:19px;line-height:1.55;color:#D9D6CB;max-width:540px;margin:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chip{min-height:44px;padding:0 20px;border-radius:12px;border:1px solid var(--line2);background:transparent;color:var(--text);font-weight:600}
+.chip[aria-pressed=true]{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+select{min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:var(--bubble);color:var(--text);max-width:320px}
+label.h{font-weight:600;display:block;margin-bottom:10px;background:none;border:0;padding:0;border-radius:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.vipbadge{display:inline-block;background:var(--accent);color:var(--ink);font:700 12px/1 'Instrument Sans',sans-serif;padding:4px 8px;border-radius:999px;vertical-align:middle;margin-left:6px}
+.note{font-size:13px;color:var(--muted);line-height:1.5}
+
+/* ---------- profile / friends ---------- */
+:root{--u:1px}
+.avbtn{width:40px;height:40px;border-radius:50%;border:2px solid var(--accent);padding:0;background:var(--bubble);overflow:hidden;flex:none}
+.avbtn img,.av{object-fit:cover}
+.av{width:44px;height:44px;border-radius:50%;background:var(--bubble);display:inline-grid;place-items:center;font-weight:700;color:var(--accent);flex:none;overflow:hidden}
+.av.big{width:84px;height:84px;font-size:32px}
+.hubtabs{display:flex;gap:6px}
+.hubtabs button{min-height:42px;padding:0 18px;border:0;border-radius:12px;background:transparent;color:var(--text);font-weight:600}
+.hubtabs button[aria-pressed=true]{background:var(--text);color:var(--ink)}
+.badge{display:inline-block;margin-left:6px;background:var(--accent);color:var(--ink);border-radius:999px;font-size:12px;padding:2px 7px}
+.hubbody{width:100%;max-width:640px;margin:0 auto;padding:18px 18px 40px}
+.stack{display:flex;flex-direction:column;gap:14px}
+.avrow{display:flex;gap:16px;align-items:center}
+.myname{font-family:'Bricolage Grotesque',sans-serif;font-size:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.in{min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:var(--bubble);color:var(--text);width:100%;min-width:0}
+input[type=file].in{padding:10px 14px;height:auto}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid .pt{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--bubble)}
+.grid .pt img,.posts img{width:100%;height:100%;object-fit:cover;display:block}
+.grid .pt button{position:absolute;right:4px;top:4px;border:0;border-radius:8px;background:rgba(10,19,15,.8);color:var(--text);padding:4px 8px}
+.frow{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.frow .nm{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.frow .btn{min-height:40px;padding:0 16px;font-size:14px}
+.posts{display:flex;gap:8px;overflow-x:auto}
+.posts figure{margin:0;flex:0 0 140px}
+.posts img{height:140px;border-radius:10px}
+.posts figcaption{font-size:12px;color:var(--muted);margin-top:4px}
+.tmsgs{display:flex;flex-direction:column;gap:8px;min-height:200px;max-height:50vh;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+#starBtn[hidden]{display:none !important}
+/* settings + flip */
+.flip{position:absolute;right:6px;top:6px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(10,19,15,.7);color:var(--text);display:grid;place-items:center;z-index:3;padding:0}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60;display:flex;justify-content:flex-end}
+.sheetbox{width:min(420px,100%);height:100%;overflow-y:auto;background:var(--card);border-left:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:18px}
+.sheetbox select{width:100%;max-width:none}
+.sheetbox input[type=range]{width:100%;accent-color:#F2B544}
+#local.rear{transform:none}
+/* chat */
+.body{flex:1;display:flex;flex-wrap:wrap;gap:20px;padding:20px 24px}
+.left{flex:2 1 520px;min-width:0;display:flex;flex-direction:column;gap:14px}
+.right{flex:1 1 320px;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:22px;display:flex;flex-direction:column;overflow:hidden;max-height:calc(100vh - 110px);min-height:420px}
+.stage{position:relative;flex:1;min-height:360px;border-radius:22px;background:var(--tile);overflow:hidden}
+.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--tile)}
+.self{position:absolute;right:14px;bottom:14px;width:150px;height:112px;border-radius:12px;border:2px solid #33493F;overflow:hidden;background:var(--bubble);z-index:2}
+.self video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.tags{position:absolute;left:14px;top:14px;display:flex;flex-wrap:wrap;gap:8px;z-index:2}
+.tag{background:rgba(10,19,15,.8);border-radius:999px;padding:7px 13px;font-size:14px}
+.tag.v{background:var(--accent);color:var(--ink);font-weight:600}
+.status{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;font-size:20px;color:#D9D6CB;z-index:1}
+[hidden]{display:none !important}
+.navonly{display:none}
+.ctrls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.round{width:54px;height:54px;border-radius:50%;border:1px solid var(--line2);background:#1E3D34;color:var(--text);display:grid;place-items:center}
+.round[aria-pressed=false]{background:var(--text);color:var(--ink)}
+.tabs{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;min-height:42px;border:0;border-radius:12px;background:transparent;color:var(--text);font-weight:600}
+.tabs button[aria-pressed=true]{background:var(--text);color:var(--ink)}
+.msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:9px;font-size:15px;line-height:1.45}
+.m{max-width:84%;padding:9px 13px;border-radius:15px;word-wrap:break-word}
+.m.them{align-self:flex-start;background:var(--bubble);border-bottom-left-radius:4px}
+.m.me{align-self:flex-end;background:var(--accent);color:var(--ink);border-bottom-right-radius:4px}
+.m.sys{align-self:center;background:none;color:var(--muted);font-size:13px;text-align:center}
+.send{display:flex;gap:10px;padding:12px;border-top:1px solid var(--line)}
+.send input{flex:1;min-width:0;min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:var(--bubble);color:var(--text)}
+.hist{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.h{background:var(--bubble);border:1px solid var(--line);border-radius:14px;padding:13px;display:flex;flex-direction:column;gap:10px}
+.h .l{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.on-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;background:#6C7F76}
+.on-dot.y{background:#7FD6A6}
+.toast{position:fixed;left:12px;right:12px;top:12px;max-width:420px;margin:0 auto;background:var(--text);color:var(--ink);border-radius:18px;padding:16px;z-index:50;display:none;flex-direction:column;gap:12px;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.toast.on{display:flex}
+.toast .row .btn{flex:1;background:var(--ink);color:var(--text)}
+.toast .row .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.err{color:#FFB4A8;font-size:14px}
+
+/* ---------- phone layout: two stacked video tiles (stranger on top, you below), chat floats over the lower tile, control bar at the bottom ---------- */
+@media (max-width:900px),(pointer:coarse) and (max-width:1200px){
+  html{-webkit-text-size-adjust:100%}
+  #chat{--nav:21vw}
+  #chat.screen.on{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+  #chat .top{padding:1.5vw 3vw;gap:2vw;flex-wrap:nowrap;border-bottom:0}
+  #chat .top .pill{display:none}
+  #chat .top .brand{font-size:5.5vw;gap:2vw}
+  #chat .top .logo{width:8vw;height:8vw;border-radius:2.2vw}
+  #chat .top .logo svg{width:5vw;height:5vw}
+  #chat .top .row{gap:2vw;flex-wrap:nowrap}
+  #chat .top .btn{min-height:9.5vw;padding:0 4vw;font-size:3.8vw;border-radius:3vw}
+  #chat .body{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;flex-wrap:nowrap;gap:0;padding:0}
+  #chat .left{flex:1;min-height:0;gap:0;padding:0}
+  #chat .stage{flex:1;min-height:0;border-radius:0;background:var(--bg);overflow:hidden}
+  #chat .stage video#remote{height:calc(50% - 1px);border-radius:0}
+  #chat .stage .status{bottom:50%;font-size:4.8vw;padding:6vw}
+  #chat .tags{left:3vw;top:3vw;gap:1.5vw}
+  #chat .tag{font-size:3.4vw;padding:1.2vw 2.8vw}
+  #chat .self{left:0;right:0;top:calc(50% + 1px);bottom:0;width:auto;height:auto;border:0;border-radius:0;background:var(--tile)}
+  #chat .ctrls{flex:0 0 var(--nav);flex-wrap:nowrap;gap:3vw;padding:0 4vw;background:var(--card);border-top:1px solid var(--line);align-items:center;justify-content:space-between;padding-bottom:env(safe-area-inset-bottom)}
+  #chat .ctrls .row{display:contents}
+  #chat .round{width:13vw;height:13vw;flex:none}
+  #chat .round svg{width:6vw;height:6vw}
+  #chat .navonly{display:grid}
+  #chat .btn.big{min-height:14vw;padding:0 4vw;font-size:5vw;flex:1;border-radius:7vw}
+  /* chat floats over the lower tile, just above the control bar */
+  #chat .right{position:absolute;left:0;right:0;bottom:var(--nav);top:auto;max-height:46%;min-height:0;background:transparent;border:0;border-radius:0;overflow:visible;pointer-events:none;z-index:5}
+  #chat .tabs{display:none}
+  #chat #paneChat{min-height:0;justify-content:flex-end}
+  #chat .msgs{flex:0 1 auto;max-height:32dvh;padding:2vw 3vw;gap:1.5vw;font-size:4.4vw;background:none}
+  #chat .m{background:rgba(10,19,15,.72);color:var(--text);backdrop-filter:blur(4px)}
+  #chat .m.me{background:var(--accent);color:var(--ink)}
+  #chat .m.sys{background:none;color:#D9D6CB;text-shadow:0 1px 3px #000}
+  #chat .send{pointer-events:auto;padding:2.5vw 3vw;gap:2.5vw;border:0;background:linear-gradient(transparent,rgba(10,19,15,.85))}
+  #chat .send input{font-size:4.6vw;min-height:12vw;border-radius:6vw;padding:0 5vw;background:rgba(10,19,15,.8)}
+  #chat .send .btn{min-height:12vw;font-size:4.4vw;padding:0 6vw;border-radius:6vw}
+  /* Recent list: full overlay while open */
+  #chat.showrecent .right{top:0;max-height:none;background:var(--bg);pointer-events:auto}
+  #chat.showrecent .tabs{display:flex;padding:2vw}
+  #chat.showrecent .tabs button{min-height:11vw;font-size:4.4vw}
+  #chat.showrecent .hist{font-size:4.2vw;padding:3vw}
+  #chat.showrecent #navRecent{background:var(--text);color:var(--ink)}
+  .toast{top:2vw;font-size:4vw}
+}
+
+/* ---------- phone: landing + setup screens, sizes scale with screen width ---------- */
+@media (max-width:900px),(pointer:coarse) and (max-width:1200px){
+  #landing .top,#setup .top{padding:3vw 5vw;gap:3vw;flex-wrap:nowrap}
+  #landing .brand,#setup .brand{font-size:7vw;gap:2.5vw}
+  #landing .logo,#setup .logo{width:10vw;height:10vw;border-radius:2.8vw}
+  #landing .logo svg,#setup .logo svg{width:6vw;height:6vw}
+  #landing .pill,#setup .pill{font-size:3.4vw;padding:1.6vw 3.4vw;gap:2vw}
+  #landing .dot,#setup .dot{width:2.2vw;height:2.2vw}
+  #landing .wrap,#setup .wrap{padding:6vw 5.5vw 10vw;gap:6vw}
+  #landing .wrap.hero{justify-content:center;padding-bottom:14vw}
+  .eyebrow{font-size:3.4vw}
+  .hero h1{font-size:12vw;line-height:1.05}
+  .hero p{font-size:4.8vw;max-width:none}
+  #setup h2{font-size:9vw !important;line-height:1.1}
+  #setup h3{font-size:5.6vw !important}
+  #landing .row,#setup .row{gap:2.5vw}
+  #landing .row[style]{gap:3.5vw !important;flex-wrap:nowrap}
+  #age{width:7vw !important;height:7vw !important;flex:none}
+  #landing label{font-size:4.4vw}
+  #landing .btn.big,#setup .btn.big{min-height:15vw;padding:0 6vw;font-size:5.2vw;border-radius:4vw;flex:1 1 auto}
+  #landing .row:has(#goVideo){flex-direction:column;align-items:stretch}
+  .btn{min-height:13vw;font-size:4.6vw;padding:0 6vw;border-radius:3.5vw}
+  .chip{min-height:12vw;padding:0 5vw;font-size:4.4vw;border-radius:3.5vw}
+  label.h{font-size:4.6vw;margin-bottom:2.5vw;padding:0}
+  select{min-height:13vw;font-size:4.6vw;border-radius:3.5vw;max-width:none;width:100%;padding:0 4vw}
+  .card{padding:5vw;gap:5vw;border-radius:5vw}
+  .note{font-size:3.8vw}
+  .vipbadge{font-size:3.4vw;padding:1vw 2.2vw}
+  #vipLock .note{font-size:4.2vw !important}
+  .err{font-size:4vw}
+
+  /* profile / friends on phones */
+  :root{--u:calc(100vw / 360)}
+  .flip{width:11vw;height:11vw;right:3vw;top:3vw}
+  .flip svg{width:5.5vw;height:5.5vw}
+  .sheetbox{width:100%;border-left:0;padding:5vw;gap:5vw}
+  .sheetbox h3{font-size:6vw !important}
+  .sheetbox .btn{min-height:12vw;font-size:4.4vw;padding:0 5vw;border-radius:3.5vw}
+  .sheetbox label{font-size:4.4vw}
+  .sheetbox select{min-height:13vw;font-size:4.2vw}
+  #chat .top .lbl{display:none}
+  #chat .top #setBtn{font-size:5vw;padding:0 3.5vw}
+  #hub .top{padding:3vw 4vw;flex-wrap:nowrap;gap:2vw}
+  #hub .btn{min-height:12vw;font-size:4.4vw;padding:0 5vw;border-radius:3.5vw}
+  .hubtabs button{min-height:11vw;padding:0 4.5vw;font-size:4.2vw;border-radius:3.5vw}
+  .badge{font-size:3.2vw;padding:.4vw 1.8vw}
+  .hubbody{max-width:none;padding:4vw 4.5vw 12vw}
+  .stack{gap:4vw}
+  .avrow{gap:4vw}
+  .av{width:12vw;height:12vw;font-size:5vw}
+  .av.big{width:22vw;height:22vw;font-size:9vw}
+  .avbtn{width:11vw;height:11vw}
+  .myname{font-size:6vw}
+  .in{min-height:13vw;font-size:4.6vw;padding:0 4vw;border-radius:3.5vw}
+  input[type=file].in{padding:3vw 4vw;font-size:3.8vw}
+  #hub label.h{font-size:4.4vw}
+  #hub h3{font-size:5.6vw !important}
+  .grid{gap:2vw}
+  .frow{gap:3vw;padding:2.5vw 3vw;border-radius:4vw;font-size:4.4vw}
+  .frow .btn{min-height:10vw;font-size:3.8vw;padding:0 4vw}
+  .posts figure{flex-basis:36vw}
+  .posts img{height:36vw}
+  .posts figcaption{font-size:3.2vw}
+  .tmsgs{gap:2vw;padding:3vw;border-radius:4vw;font-size:4.2vw;max-height:45vh}
+  #chat .top .btn{padding:0 3.2vw}
+
+}
+</style>
+</head>
+<body>
+
+<!-- LANDING -->
+<section id="landing" class="screen on">
+  <div class="top">
+    <div class="brand"><span class="logo"><svg width="20" height="20" viewBox="0 0 34 34"><path d="M5 25 L12 14 L16 20 L21 11 L29 25 Z" fill="#0E1A16"/></svg></span>HOOKI</div>
+    <span class="row" style="flex-wrap:nowrap"><button class="avbtn" id="meBtn" hidden aria-label="My profile"></button><span class="pill"><span class="dot"></span>Uttarakhand server</span></span>
+  </div>
+  <div class="wrap hero" style="flex:1;justify-content:center">
+    <span class="eyebrow">Video and text chat · Uttarakhand only</span>
+    <h1>Talk to a stranger from the hills.</h1>
+    <p id="heroP">HOOKI connects you with a random person in Uttarakhand, face to face or by text. No sign-up, no name, no profile.</p>
+    <div class="row" style="gap:14px">
+      <input id="age" type="checkbox" style="width:22px;height:22px;accent-color:#F2B544">
+      <label for="age">I am 18 or older and agree to the house rules.</label>
+    </div>
+    <div class="row" id="startRow">
+      <button class="btn big" id="goVideo">Start video chat</button>
+      <button class="btn big ghost" id="goText">Text only</button>
+    </div>
+    <div id="authBox" hidden>
+      <button class="btn big" id="googleBtn" type="button"><svg width="22" height="22" viewBox="0 0 48 48" style="margin-right:10px;vertical-align:-5px"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.6h11.8c-.5 2.7-2 5-4.4 6.5v5.4h7.1c4.1-3.8 6.5-9.4 6.5-16z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-7.1-5.4c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.5-3.8-12.2-9H4.5v5.6C8.1 41.3 15.5 46 24 46z"/><path fill="#FBBC05" d="M11.8 28.4c-.4-1.3-.7-2.7-.7-4.4s.3-3 .7-4.4v-5.6H4.5C3 17 2 20.400 2 24s1 7 2.500 10l7.300-5.600z"/><path fill="#EA4335" d="M24 10.600c3.200 0 6.100 1.100 8.400 3.300l6.300-6.300C34.900 4.100 29.900 2 24 2 15.500 2 8.100 6.700 4.500 14l7.300 5.600c1.700-5.200 6.500-9 12.200-9z"/></svg>Continue with Google</button>
+      <button class="btn big ghost" id="guestBtn" type="button" style="margin-top:12px">Continue as guest</button>
+      <p class="note" style="margin-top:12px">Sign in with Google to get a profile, post pictures and make friends. As a guest you can chat but cannot star or message anyone. Strangers never see your name or photo.</p>
+    </div>
+    <button class="btn ghost" id="signinLink" type="button" hidden>Sign in with Google to make friends</button>
+    <div id="ageErr" class="err" hidden>Please confirm you are 18 or older.</div>
+    <p class="note">Be kind. Reported people are blocked. You can press Next at any moment.</p>
+  </div>
+</section>
+
+<!-- SETUP -->
+<section id="setup" class="screen">
+  <div class="top"><div class="brand"><span class="logo"><svg width="20" height="20" viewBox="0 0 34 34"><path d="M5 25 L12 14 L16 20 L21 11 L29 25 Z" fill="#0E1A16"/></svg></span>HOOKI</div><span class="pill"><span class="dot"></span>Uttarakhand server</span></div>
+  <div class="wrap">
+    <div><span class="eyebrow">Optional</span><h2 style="font-size:40px;margin-top:8px">A little about you, no name needed.</h2></div>
+    <div><label class="h">I am a</label><div class="row" id="gRow"></div></div>
+    <div><label class="h" for="city">My city or town</label><select id="city"></select></div>
+    <div><label class="h">My vibe</label><div class="row" id="vRow"></div></div>
+    <div class="card" id="vipOpen" hidden>
+      <h3 style="font-size:20px">Who do you want to meet? <span class="vipbadge">VIP</span></h3>
+      <div><label class="h">Gender</label><div class="row" id="wgRow"></div></div>
+      <div><label class="h" for="wcity">City or town</label><select id="wcity"></select></div>
+      <div><label class="h">Vibe</label><div class="row" id="wvRow"></div></div>
+      <p class="note">Tighter filters mean longer waits, so keep them wide if nobody shows up.</p>
+    </div>
+    <div class="card" id="vipLock">
+      <h3 style="font-size:20px">Choose who you meet <span class="vipbadge">VIP</span></h3>
+      <p class="note" style="font-size:15px">Pick the gender, city and vibe of the people you talk to. One payment of ₹50.</p>
+      <button class="btn big" id="buyVip" type="button">Buy VIP · ₹50</button>
+      <div id="vipMsg" class="note"></div>
+    </div>
+    <div class="row"><button class="btn big" id="begin">Start chatting</button><button class="btn big ghost" id="skip">Skip, stay anonymous</button></div>
+    <p class="note">Tags are self-declared and not verified. Playful is fine; explicit behaviour gets you banned.</p>
+  </div>
+</section>
+
+<!-- CHAT -->
+<section id="chat" class="screen">
+  <div class="top">
+    <div class="brand"><span class="logo"><svg width="20" height="20" viewBox="0 0 34 34"><path d="M5 25 L12 14 L16 20 L21 11 L29 25 Z" fill="#0E1A16"/></svg></span>HOOKI</div>
+    <div class="row"><span class="pill"><span class="dot"></span>Uttarakhand server · <span id="online">1</span> online</span>
+      <button class="btn ghost" id="setBtn" type="button" aria-label="Settings">⚙<span class="lbl"> Settings</span></button>
+      <button class="btn ghost" id="starBtn" aria-label="Star this person" hidden>★ Star</button>
+      <button class="btn ghost" id="report">Report</button>
+      <button class="btn ghost" id="leave">Leave</button></div>
+  </div>
+  <div class="body">
+    <div class="left">
+      <div class="stage">
+        <video id="remote" autoplay playsinline></video>
+        <div class="tags" id="peerTags"></div>
+        <div class="status" id="status">Looking for someone in Uttarakhand…</div>
+        <div class="self" id="selfBox"><video id="local" autoplay playsinline muted></video><button class="flip" id="flipBtn" type="button" aria-label="Switch front and back camera" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5h3M20 16v3h-3"/><path d="M4.5 9a8 8 0 0 1 14-2M19.5 15a8 8 0 0 1-14 2"/><circle cx="12" cy="12" r="2.5"/></svg></button></div>
+      </div>
+      <div class="ctrls">
+        <div class="row">
+          <button class="round" id="mic" aria-pressed="true" aria-label="Toggle microphone"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+          <button class="round" id="cam" aria-pressed="true" aria-label="Toggle camera"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg></button>
+        </div>
+        <button class="btn big" id="next">Next stranger</button>
+        <button class="round navonly" id="navRecent" aria-label="Recent chats"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></button>
+      </div>
+    </div>
+    <div class="right">
+      <div class="tabs"><button id="tChat" aria-pressed="true">Text chat</button><button id="tRecent" aria-pressed="false">Recent · <span id="rc">0</span></button></div>
+      <div id="paneChat" style="display:flex;flex-direction:column;flex:1;min-height:0">
+        <div class="msgs" id="msgs"></div>
+        <form class="send" id="form"><input id="txt" placeholder="Type a message" autocomplete="off" maxlength="500"><button class="btn" type="submit">Send</button></form>
+      </div>
+      <div id="paneRecent" class="hist" style="display:none"></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROFILE + FRIENDS -->
+<section id="hub" class="screen">
+  <div class="top">
+    <button class="btn ghost" id="hubBack">← Back</button>
+    <div class="hubtabs"><button id="hpTab" aria-pressed="true">Profile</button><button id="hfTab" aria-pressed="false">Friends<span id="reqCount" class="badge" hidden></span></button></div>
+  </div>
+  <div class="hubbody">
+    <div id="hubProfile" class="stack">
+      <div class="avrow"><span id="myAv"></span><div class="stack" style="gap:6px;flex:1;min-width:0"><div id="myName" class="myname">Set up your profile</div><label class="btn ghost" for="avFile" style="display:inline-flex;align-items:center;justify-content:center">Change photo</label><input type="file" id="avFile" accept="image/*" hidden></div></div>
+      <div><label class="h" for="uname">Username</label><input class="in" id="uname" maxlength="20" placeholder="letters, numbers, _ (3-20)" autocapitalize="none" autocomplete="off"></div>
+      <div><label class="h" for="bio">About you</label><input class="in" id="bio" maxlength="120" placeholder="One line, optional"></div>
+      <button class="btn" id="saveProf">Save profile</button>
+      <div id="profMsg" class="note"></div>
+      <div class="card" id="postCard">
+        <h3 style="font-size:20px">Post a picture</h3>
+        <input class="in" id="postFile" type="file" accept="image/*">
+        <input class="in" id="postCap" maxlength="200" placeholder="Caption (optional)">
+        <button class="btn" id="postBtn">Post</button>
+        <p class="note">Only your friends can see your posts. Friends are people you and they have both starred.</p>
+        <div id="myPosts" class="grid"></div>
+      </div>
+      <button class="btn ghost" id="signOut">Sign out</button>
+    </div>
+    <div id="hubFriends" class="stack" hidden>
+      <div><label class="h" for="fsearch">Find someone by username</label>
+        <div class="row" style="flex-wrap:nowrap"><input class="in" id="fsearch" placeholder="username" autocapitalize="none" autocomplete="off"><button class="btn" id="fgo">Star</button></div></div>
+      <div id="fmsg" class="note"></div>
+      <div id="fReq" class="stack" hidden><label class="h">Starred you</label><div id="fReqList" class="stack"></div></div>
+      <div><label class="h">Friends</label><div id="fFriends" class="stack"></div></div>
+      <div id="fWaitBox" class="stack" hidden><label class="h">Waiting for them to star you back</label><div id="fWait" class="stack"></div></div>
+    </div>
+    <div id="thread" class="stack" hidden>
+      <div class="row" style="flex-wrap:nowrap"><button class="btn ghost" id="thBack">←</button><span id="thAv"></span><strong id="thName" class="myname"></strong></div>
+      <div id="thPosts" class="posts"></div>
+      <div id="thMsgs" class="tmsgs"></div>
+      <form class="row" id="thForm" style="flex-wrap:nowrap"><input class="in" id="thTxt" placeholder="Message" maxlength="1000" autocomplete="off"><button class="btn" type="submit">Send</button></form>
+    </div>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<div class="sheet" id="settings" hidden>
+  <div class="sheetbox">
+    <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3 style="font-size:22px">Settings</h3><button class="btn ghost" id="setClose" type="button">Done</button></div>
+    <div><label class="h" for="selCam">Camera</label><select id="selCam"></select></div>
+    <div><label class="h" for="selMic">Microphone</label><select id="selMic"></select></div>
+    <div id="spkBox"><label class="h" for="selSpk">Speaker</label><select id="selSpk"></select></div>
+    <div><label class="h" for="vol">Their volume <span id="volNum">100%</span></label><input id="vol" type="range" min="0" max="100" value="100"></div>
+    <div><label class="h" for="micGain">Your voice level <span id="gainNum">100%</span></label><input id="micGain" type="range" min="0" max="100" value="100"></div>
+    <div class="row" style="gap:14px;flex-wrap:nowrap"><input id="mirror" type="checkbox" checked style="width:22px;height:22px;accent-color:#F2B544"><label for="mirror">Mirror my own picture</label></div>
+    <div class="row"><button class="btn" id="flipBtn2" type="button">Switch front / back camera</button></div>
+    <p class="note" id="setNote"></p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="alert">
+  <div><strong id="toastT">A stranger wants to talk again</strong><div class="note" id="toastB" style="color:#2C3A34"></div><div class="note" style="color:#2C3A34">Rejoining ends your current chat.</div></div>
+  <div class="row"><button class="btn" id="tYes">Rejoin</button><button class="btn ghost" id="tNo">Not now</button><button class="btn ghost" id="tBlock">Block</button></div>
+</div>
+
+<script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+const CITIES = ['Almora','Bageshwar','Champawat','Dehradun','Gopeshwar','Haldwani','Haridwar','Kashipur','Kotdwar','Lansdowne','Mussoorie','Nainital','Pauri','Pithoragarh','Ramnagar','Ranikhet','Rishikesh','Roorkee','Rudraprayag','Rudrapur','Srinagar','Tehri','Uttarkashi','Vikasnagar'];
+const $ = (id) => document.getElementById(id);
+const show = (id) => { document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id)); };
+
+let profile = { gender: '', city: '', vibe: '' };
+let want = { gender: '', city: '', vibe: '' };
+let mode = 'video';
+let iceServers = [{ urls: 'stun:stun.l.google.com:19302' }];
+let camNote = '';
+let guest = false, authOn = false, sb = null, authToken = '', me = null, peerUid = null, ws, myId, pc, localStream, peerId = null, peerTags = null, history = [], pendingAsk = null, searching = false;
+const ignored = new Set();
+
+// ---------- setup screen ----------
+function chips(rowId, options, key, target) {
+  const row = $(rowId);
+  options.forEach((o) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.textContent = o.label; b.setAttribute('aria-pressed', target[key] === o.value);
+    b.onclick = () => { target[key] = target[key] === o.value && o.value !== '' ? '' : o.value; [...row.children].forEach((x, i) => x.setAttribute('aria-pressed', options[i].value === target[key])); };
+    row.appendChild(b);
+  });
+}
+chips('gRow', [{ label: 'Man', value: 'Man' }, { label: 'Woman', value: 'Woman' }], 'gender', profile);
+chips('vRow', [{ label: 'Chill', value: 'Chill' }, { label: 'Normal', value: 'Normal' }, { label: 'Naughty', value: 'Naughty' }], 'vibe', profile);
+chips('wgRow', [{ label: 'Anyone', value: '' }, { label: 'Man', value: 'Man' }, { label: 'Woman', value: 'Woman' }], 'gender', want);
+chips('wvRow', [{ label: 'Any', value: '' }, { label: 'Chill', value: 'Chill' }, { label: 'Normal', value: 'Normal' }, { label: 'Naughty', value: 'Naughty' }], 'vibe', want);
+[['city', 'Prefer not to say'], ['wcity', 'Any city']].forEach(([id, first]) => {
+  $(id).innerHTML = '<option value="">' + first + '</option>' + CITIES.map((c) => '<option>' + c + '</option>').join('');
+});
+
+
+// ---- VIP ----
+let vipToken = ''; try { vipToken = localStorage.getItem('hooki_vip') || ''; } catch {}
+let vipOn = false;
+function showVip() { $('vipOpen').hidden = !vipOn; $('vipLock').hidden = vipOn; if (!vipOn) Object.assign(want, { gender: '', city: '', vibe: '' }); }
+async function initVip() {
+  if (vipToken) { try { vipOn = !!(await (await fetch('/vip/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: vipToken }) })).json()).vip; } catch {} if (!vipOn) { vipToken = ''; try { localStorage.removeItem('hooki_vip'); } catch {} } }
+  try { const st = await (await fetch('/vip/status')).json(); if (!st.enabled && !vipOn) { $('buyVip').disabled = true; $('buyVip').textContent = 'VIP coming soon'; $('vipMsg').textContent = 'Payments are not switched on yet.'; } } catch {}
+  showVip();
+}
+$('buyVip').onclick = async () => {
+  const msg = $('vipMsg'); msg.textContent = 'Opening payment…';
+  try {
+    if (!window.Razorpay) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+    const o = await (await fetch('/vip/order', { method: 'POST' })).json();
+    if (!o.orderId) { msg.textContent = o.error || 'Could not start payment.'; return; }
+    new Razorpay({
+      key: o.keyId, amount: o.amount, currency: 'INR', order_id: o.orderId, name: 'HOOKI VIP', description: 'Choose who you meet',
+      theme: { color: '#F2B544' },
+      handler: async (r) => {
+        const v = await (await fetch('/vip/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(r) })).json();
+        if (v.token) { vipToken = v.token; vipOn = true; try { localStorage.setItem('hooki_vip', v.token); } catch {} showVip(); msg.textContent = ''; } else msg.textContent = v.error || 'Payment could not be verified.';
+      },
+      modal: { ondismiss: () => { msg.textContent = ''; } }
+    }).open();
+  } catch { msg.textContent = 'Could not open payment. Check your internet and try again.'; }
+};
+initVip();
+
+$('goVideo').onclick = () => gate('video');
+$('goText').onclick = () => gate('text');
+function gate(m) {
+  if (!$('age').checked) { $('ageErr').hidden = false; return; }
+  if (authOn && !me && !guest) { openHub(true); return; }
+  $('ageErr').hidden = true; mode = m; show('setup');
+}
+$('begin').onclick = () => { profile.city = $('city').value; want.city = vipOn ? $('wcity').value : ''; startChat(); };
+$('skip').onclick = () => { profile.gender = profile.city = profile.vibe = ''; Object.assign(want, { gender: '', city: '', vibe: '' }); startChat(); };
+
+// ---------- connection ----------
+function connect() {
+  return new Promise((resolve) => {
+    ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+    ws.onopen = resolve;
+    ws.onmessage = (e) => handle(JSON.parse(e.data));
+    ws.onclose = (e) => { if (e.code === 4003) setStatus('You have been blocked after repeated reports.'); else setStatus('Disconnected. Refresh to reconnect.'); };
+  });
+}
+const out = (m) => ws && ws.readyState === 1 && ws.send(JSON.stringify(m));
+
+// Camera and microphone together if possible, otherwise the camera alone.
+async function getMedia() {
+  try { return await navigator.mediaDevices.getUserMedia({ video: true, audio: true }); }
+  catch (e1) {
+    try { return await navigator.mediaDevices.getUserMedia({ video: true }); } catch { throw e1; }
+  }
+}
+async function startChat() {
+  show('chat');
+  $('selfBox').style.display = mode === 'video' ? 'block' : 'none';
+  if (mode === 'video') {
+    try {
+      localStream = await getMedia();
+      $('local').srcObject = localStream; setTimeout(listDevices, 300);
+    } catch (err) {
+      $('selfBox').style.display = 'none';
+      camNote = 'Your camera could not start (' + (err && err.name ? err.name : 'unknown') + '). You can still watch other people, but they cannot see you. Press the camera button to try again.';
+      sys(camNote);
+    }
+  }
+  try { iceServers = await (await fetch('/ice')).json(); } catch {}
+  if (!ws || ws.readyState !== 1) await connect();
+  join();
+}
+function join() { clearChat(); setStatus('Looking for someone in Uttarakhand…'); out({ type: 'join', profile, want: vipOn ? want : {}, mode, cam: !!(localStream && localStream.getVideoTracks().length), token: vipToken, auth: authToken }); }
+
+function handle(m) {
+  switch (m.type) {
+    case 'auth-required': authToken = ''; leaveToLanding(); refreshLanding(); sys('Please sign in again.'); break;
+    case 'hello': myId = m.id; $('online').textContent = m.online; break;
+    case 'searching': searching = true; setStatus('Looking for someone in Uttarakhand…'); break;
+    case 'matched': onMatched(m); break;
+    case 'signal': onSignal(m.data); break;
+    case 'chat': add('them', m.text); break;
+    case 'partner-left': remember(); closePC(); sys('The stranger left. Press Next to meet someone new, or find them in Recent.'); setStatus('The stranger left.'); setTags(null); break;
+    case 'presence': renderRecent(m.online); break;
+    case 'ask-from': if (!ignored.has(m.from)) showAsk(m); break;
+    case 'ask-failed': sys('That person is no longer online.'); break;
+  }
+}
+
+// ---------- matching and WebRTC ----------
+async function onMatched(m) {
+  searching = false; clearChat(); closePC();
+  peerId = m.peerId; peerUid = m.peerUid || null; $('starBtn').hidden = !(authOn && peerUid); peerTags = m.peer; setTags(m.peer); setStatus(m.mode === 'video' ? 'Connecting video…' : '');
+  sys('You are now chatting with a stranger from Uttarakhand. Say namaste.');
+  if (camNote) sys(camNote);
+  if (m.mode === 'text' && mode === 'video') sys('This chat is text only because neither of you is sharing a camera.');
+  if (m.mode === 'video' && !localStream) sys('You have no camera, so you can see them but they cannot see you.');
+  if (m.mode === 'video') {
+    pc = new RTCPeerConnection({ iceServers });
+    if (localStream) localStream.getTracks().forEach((t) => pc.addTrack(t, localStream));
+    if (!localStream || !localStream.getAudioTracks().length) pc.addTransceiver('audio', { direction: 'recvonly' });
+    if (!localStream || !localStream.getVideoTracks().length) pc.addTransceiver('video', { direction: 'recvonly' });
+    pc.ontrack = (e) => { $('remote').srcObject = e.streams[0]; setStatus(''); if (prefs.vol != null) $('remote').volume = prefs.vol / 100; const pl = $('remote').play(); if (pl && pl.catch) pl.catch(() => {}); };
+    pc.oniceconnectionstatechange = () => {
+      if (!pc) return;
+      if (pc.iceConnectionState === 'failed') { setStatus('Video could not connect on this network.'); sys('Video could not connect on this network. Try Wi-Fi, or the site owner can add a TURN server.'); }
+    };
+    pc.onicecandidate = (e) => e.candidate && out({ type: 'signal', data: { candidate: e.candidate } });
+    if (m.initiator) {
+      const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
+      out({ type: 'signal', data: { sdp: pc.localDescription } });
+    }
+  }
+}
+// Signals are handled one at a time, in order, and ICE candidates that arrive before the offer/answer are kept until it is set.
+let sigQ = Promise.resolve(), pendingCands = [];
+function onSignal(d) { sigQ = sigQ.then(() => handleSignal(d)).catch(() => {}); }
+async function handleSignal(d) {
+  if (!pc) return;
+  if (d.sdp) {
+    await pc.setRemoteDescription(d.sdp);
+    for (const c of pendingCands.splice(0)) { try { await pc.addIceCandidate(c); } catch {} }
+    if (d.sdp.type === 'offer') { const a = await pc.createAnswer(); await pc.setLocalDescription(a); out({ type: 'signal', data: { sdp: pc.localDescription } }); }
+  } else if (d.candidate) {
+    if (pc.remoteDescription) { try { await pc.addIceCandidate(d.candidate); } catch {} } else pendingCands.push(d.candidate);
+  }
+}
+function closePC() { if (pc) { pc.close(); pc = null; } pendingCands = []; sigQ = Promise.resolve(); $('remote').srcObject = null; }
+
+// ---------- chat ui ----------
+function add(who, text) { const d = document.createElement('div'); d.className = 'm ' + who; d.textContent = text; $('msgs').appendChild(d); $('msgs').scrollTop = 1e9; }
+const sys = (t) => add('sys', t);
+function clearChat() { $('msgs').innerHTML = ''; }
+function setStatus(t) { $('status').textContent = t; $('status').style.display = t ? 'grid' : 'none'; }
+function setTags(p) {
+  const box = $('peerTags'); box.innerHTML = '';
+  if (!p) return;
+  const parts = [p.gender, p.city, p.vibe].filter(Boolean);
+  if (!parts.length) parts.push('Anonymous');
+  parts.forEach((t, i) => { const s = document.createElement('span'); s.className = 'tag' + (t === p.vibe ? ' v' : ''); s.textContent = t; box.appendChild(s); });
+}
+$('form').onsubmit = (e) => { e.preventDefault(); const t = $('txt').value.trim(); if (!t || !peerId) return; out({ type: 'chat', text: t }); add('me', t); $('txt').value = ''; };
+$('next').onclick = () => { remember(); closePC(); setTags(null); peerId = null; join2(); };
+function join2() { clearChat(); setStatus('Looking for someone in Uttarakhand…'); out({ type: 'next' }); }
+$('report').onclick = () => { if (!peerId) return; out({ type: 'report', reason: 'user report' }); sys('Reported. Thank you.'); $('next').click(); };
+function leaveToLanding() { out({ type: 'stop' }); closePC(); if (localStream) localStream.getTracks().forEach((t) => t.stop()); localStream = null; peerId = null; setTags(null); show('landing'); }
+$('leave').onclick = leaveToLanding;
+$('mic').onclick = (e) => toggle(e.currentTarget, 'audio');
+$('cam').onclick = (e) => toggle(e.currentTarget, 'video');
+async function retryMedia() {
+  try {
+    localStream = await getMedia();
+    $('local').srcObject = localStream; $('selfBox').style.display = 'block';
+    mode = 'video'; camNote = ''; sys('Camera is on. Finding you a video chat…');
+    join();
+  } catch (err) {
+    camNote = 'Still no camera (' + (err && err.name ? err.name : 'unknown') + '). Check the camera icon in the address bar and Windows camera privacy.';
+    sys(camNote);
+  }
+}
+function toggle(btn, kind) {
+  if (!localStream) { retryMedia(); return; }
+  const on = btn.getAttribute('aria-pressed') !== 'true';
+  btn.setAttribute('aria-pressed', on);
+  localStream.getTracks().filter((t) => t.kind === kind).forEach((t) => (t.enabled = on));
+}
+
+// ---------- recent + reconnect ----------
+function remember() {
+  if (!peerId || !peerTags) return;
+  history = [{ id: peerId, tags: peerTags, at: Date.now() }, ...history.filter((h) => h.id !== peerId)].slice(0, 5);
+  $('rc').textContent = history.length; peerId = null;
+}
+const label = (t) => [t.gender, t.city, t.vibe].filter(Boolean).join(' · ') || 'Anonymous stranger';
+function renderRecent(online = {}) {
+  const box = $('paneRecent'); box.innerHTML = '<p class="note">Your last 5 chats. Cleared when you close HOOKI. Nobody sees your name, only the request.</p>';
+  const cutoff = Date.now() - 30 * 60 * 1000;
+  history = history.filter((h) => h.at > cutoff); $('rc').textContent = history.length;
+  if (!history.length) box.innerHTML += '<p>No recent chats yet.</p>';
+  history.forEach((h) => {
+    const d = document.createElement('div'); d.className = 'h';
+    const on = !!online[h.id];
+    const mins = Math.max(0, Math.round((Date.now() - h.at) / 60000));
+    d.innerHTML = '<div class="l"><div><strong></strong><div class="note">' + (mins ? mins + ' min ago' : 'Just now') + '</div></div><span class="note"><i class="on-dot ' + (on ? 'y' : '') + '"></i>' + (on ? 'Online' : 'Offline') + '</span></div>';
+    d.querySelector('strong').textContent = label(h.tags);
+    const b = document.createElement('button'); b.className = 'btn'; b.textContent = on ? 'Ask to reconnect' : "Can't connect while they are offline"; b.disabled = !on; b.style.minHeight = '44px';
+    if (!on) { b.className = 'btn ghost'; b.style.opacity = .7; }
+    b.onclick = () => { out({ type: 'ask', to: h.id }); b.disabled = true; b.textContent = 'Request sent. Waiting for them to rejoin.'; };
+    d.appendChild(b); box.appendChild(d);
+  });
+}
+function tab(which) {
+  $('tChat').setAttribute('aria-pressed', which === 'chat'); $('tRecent').setAttribute('aria-pressed', which === 'recent');
+  $('paneChat').style.display = which === 'chat' ? 'flex' : 'none'; $('paneRecent').style.display = which === 'recent' ? 'flex' : 'none';
+  if (which === 'recent') { renderRecent(); out({ type: 'presence', ids: history.map((h) => h.id) }); }
+}
+$('tChat').onclick = () => tab('chat'); $('tRecent').onclick = () => tab('recent');
+$('navRecent').onclick = () => { const on = $('chat').classList.toggle('showrecent'); tab(on ? 'recent' : 'chat'); };
+$('tChat').addEventListener('click', () => $('chat').classList.remove('showrecent'));
+
+function showAsk(m) {
+  pendingAsk = m; $('toastB').textContent = 'Someone (' + label(m.peer) + ') who you chatted with is online and asked to reconnect. They stay anonymous.';
+  $('toast').classList.add('on');
+}
+$('tYes').onclick = () => { $('toast').classList.remove('on'); if (pendingAsk) out({ type: 'accept', to: pendingAsk.from }); pendingAsk = null; };
+$('tNo').onclick = () => { $('toast').classList.remove('on'); pendingAsk = null; };
+$('tBlock').onclick = () => { if (pendingAsk) { ignored.add(pendingAsk.from); out({ type: 'block', to: pendingAsk.from }); } $('toast').classList.remove('on'); pendingAsk = null; };
+
+// ================= Google sign-in, profile, friends =================
+const el = (tag, props, ...kids) => { const n = document.createElement(tag); Object.assign(n, props || {}); kids.forEach((k) => n.append(k)); return n; };
+function avatar(url, name, big) {
+  if (url) { const i = el('img', { src: url, alt: '', className: 'av' + (big ? ' big' : ''), loading: 'lazy' }); return i; }
+  return el('span', { className: 'av' + (big ? ' big' : ''), textContent: (name || '?').slice(0, 1).toUpperCase() });
+}
+async function shrink(file, max, q) {
+  const bmp = await createImageBitmap(file);
+  const s = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise((r) => c.toBlob(r, 'image/jpeg', q));
+}
+async function uploadPhoto(file, max) {
+  const blob = await shrink(file, max, 0.82);
+  const path = me.id + '/' + (crypto.randomUUID ? crypto.randomUUID() : Date.now()) + '.jpg';
+  const { error } = await sb.storage.from('photos').upload(path, blob, { contentType: 'image/jpeg' });
+  if (error) throw error;
+  return sb.storage.from('photos').getPublicUrl(path).data.publicUrl;
+}
+
+function refreshLanding() {
+  const signedIn = !authOn || !!authToken || guest;
+  $('signinLink').hidden = !(authOn && guest && !authToken);
+  if (authOn) $('heroP').textContent = 'HOOKI connects you with a random person in Uttarakhand, face to face or by text. Strangers stay anonymous: they never see your name or photo.';
+  $('startRow').hidden = !signedIn; $('authBox').hidden = signedIn; $('meBtn').hidden = !(authOn && authToken && me);
+  if (me) { const b = $('meBtn'); b.replaceChildren(me.avatar_url ? el('img', { src: me.avatar_url, alt: '', style: 'width:100%;height:100%;object-fit:cover' }) : el('span', { textContent: me.username.slice(0, 1).toUpperCase(), style: 'font-weight:700;color:#F2B544' })); }
+}
+async function loadMe(session) {
+  authToken = session ? session.access_token : ''; if (session) guest = false;
+  if (!session) { me = null; refreshLanding(); return; }
+  const { data } = await sb.from('profiles').select('*').eq('id', session.user.id).maybeSingle();
+  me = data || null; me && (me.id = session.user.id);
+  if (!me) me = null;
+  window.__uid = session.user.id;
+  refreshLanding();
+  if (me) subscribeMessages(); else openHub(true);
+}
+async function initAuth() {
+  let cfg = { auth: false };
+  try { cfg = await (await fetch('/config')).json(); } catch {}
+  if (!cfg.auth) { refreshLanding(); return; }
+  authOn = true;
+  await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }).catch(() => {});
+  if (!window.supabase) { authOn = false; refreshLanding(); return; }
+  sb = supabase.createClient(cfg.url, cfg.anonKey);
+  refreshLanding();
+  sb.auth.onAuthStateChange((ev, session) => { if (ev === 'TOKEN_REFRESHED' && session) { authToken = session.access_token; return; } if (ev === 'SIGNED_OUT') { me = null; authToken = ''; refreshLanding(); return; } });
+  const { data } = await sb.auth.getSession();
+  await loadMe(data.session);
+}
+$('googleBtn').onclick = () => {
+  if (!$('age').checked) { $('ageErr').hidden = false; return; }
+  sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin } });
+};
+$('meBtn').onclick = () => openHub(false);
+$('guestBtn').onclick = () => { if (!$('age').checked) { $('ageErr').hidden = false; return; } guest = true; $('ageErr').hidden = true; refreshLanding(); };
+$('signinLink').onclick = () => { if (!$('age').checked) { $('ageErr').hidden = false; return; } sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin } }); };
+$('signOut').onclick = async () => { await sb.auth.signOut(); me = null; authToken = ''; show('landing'); refreshLanding(); };
+
+// ---- hub ----
+let forced = false, hubTab = 'p', openFriend = null, msgChan = null;
+function openHub(force) { forced = !!force; $('hubBack').hidden = forced; $('hfTab').disabled = forced; fillProfile(); setTab('p'); show('hub'); }
+$('hubBack').onclick = () => { show('landing'); };
+function setTab(t) {
+  hubTab = t; $('hpTab').setAttribute('aria-pressed', t === 'p'); $('hfTab').setAttribute('aria-pressed', t === 'f');
+  $('hubProfile').hidden = t !== 'p'; $('hubFriends').hidden = t !== 'f'; $('thread').hidden = true; openFriend = null;
+  if (t === 'f') loadFriends(); else loadMyPosts();
+}
+$('hpTab').onclick = () => setTab('p'); $('hfTab').onclick = () => { if (!forced) setTab('f'); };
+function fillProfile() {
+  $('uname').value = me ? me.username : ''; $('bio').value = me ? (me.bio || '') : '';
+  $('myAv').replaceChildren(avatar(me && me.avatar_url, me ? me.username : '?', true)); $('myName').textContent = me ? '@' + me.username : 'Set up your profile';
+  $('postCard').hidden = !me; $('profMsg').textContent = me ? '' : 'Pick a username to start. Strangers never see it.';
+}
+async function saveProfile(extra) {
+  const username = $('uname').value.trim().toLowerCase();
+  if (!/^[a-z0-9_]{3,20}$/.test(username)) { $('profMsg').textContent = 'Username: 3 to 20 letters, numbers or _.'; return false; }
+  const row = Object.assign({ id: window.__uid, username, bio: $('bio').value.trim().slice(0, 120), avatar_url: me ? me.avatar_url : null }, extra || {});
+  const { error } = await sb.from('profiles').upsert(row);
+  if (error) { $('profMsg').textContent = error.code === '23505' ? 'That username is taken.' : 'Could not save. Try again.'; return false; }
+  const first = !me; me = row; fillProfile(); refreshLanding(); $('profMsg').textContent = 'Saved.';
+  if (first) { forced = false; $('hubBack').hidden = false; $('hfTab').disabled = false; subscribeMessages(); }
+  return true;
+}
+$('saveProf').onclick = () => saveProfile();
+$('avFile').onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  if (!me && !(await saveProfile())) return;
+  $('profMsg').textContent = 'Uploading…';
+  try { const url = await uploadPhoto(f, 512); await saveProfile({ avatar_url: url }); } catch { $('profMsg').textContent = 'Could not upload the photo.'; }
+  e.target.value = '';
+};
+async function loadMyPosts() {
+  if (!me) return;
+  const { data } = await sb.from('posts').select('*').eq('user_id', me.id).order('created_at', { ascending: false }).limit(30);
+  $('myPosts').replaceChildren(...(data || []).map((p) => el('div', { className: 'pt' }, el('img', { src: p.image_url, alt: p.caption || '', loading: 'lazy' }), el('button', { textContent: 'Delete', onclick: async () => { await sb.from('posts').delete().eq('id', p.id); loadMyPosts(); } }))));
+}
+$('postBtn').onclick = async () => {
+  const f = $('postFile').files[0]; if (!f) { $('profMsg').textContent = 'Choose a picture first.'; return; }
+  $('profMsg').textContent = 'Posting…';
+  try {
+    const url = await uploadPhoto(f, 1080);
+    const { error } = await sb.from('posts').insert({ user_id: me.id, image_url: url, caption: $('postCap').value.trim().slice(0, 200) });
+    if (error) throw error;
+    $('postFile').value = ''; $('postCap').value = ''; $('profMsg').textContent = 'Posted. Your friends can see it.'; loadMyPosts();
+  } catch { $('profMsg').textContent = 'Could not post the picture.'; }
+};
+
+// ---- stars and friends ----
+async function starUser(id) {
+  const { error } = await sb.from('stars').insert({ user_id: me.id, friend_id: id });
+  return !error || error.code === '23505';
+}
+async function isMutual(id) {
+  const { data } = await sb.from('stars').select('user_id').eq('user_id', id).eq('friend_id', me.id).maybeSingle();
+  return !!data;
+}
+$('starBtn').onclick = async () => {
+  if (!me) { sys('Set up your profile first (tap your picture on the start page).'); return; }
+  if (!peerUid) return;
+  if (!(await starUser(peerUid))) { sys('Could not star this person.'); return; }
+  sys((await isMutual(peerUid)) ? 'You are now friends! Find them under Profile → Friends.' : 'Starred. If they star you back, you become friends and can message each other.');
+};
+async function loadFriends() {
+  if (!me) return;
+  const { data: rows } = await sb.from('stars').select('user_id,friend_id');
+  const mine = new Set((rows || []).filter((r) => r.user_id === me.id).map((r) => r.friend_id));
+  const theirs = new Set((rows || []).filter((r) => r.friend_id === me.id).map((r) => r.user_id));
+  const ids = [...new Set([...mine, ...theirs])];
+  const profs = {};
+  if (ids.length) { const { data } = await sb.from('profiles').select('id,username,avatar_url').in('id', ids); (data || []).forEach((p) => (profs[p.id] = p)); }
+  const row = (p, ...btns) => el('div', { className: 'frow' }, avatar(p.avatar_url, p.username), el('span', { className: 'nm', textContent: '@' + p.username }), ...btns);
+  const friends = ids.filter((i) => mine.has(i) && theirs.has(i) && profs[i]);
+  const req = ids.filter((i) => theirs.has(i) && !mine.has(i) && profs[i]);
+  const wait = ids.filter((i) => mine.has(i) && !theirs.has(i) && profs[i]);
+  $('fFriends').replaceChildren(...(friends.length ? friends.map((i) => row(profs[i], el('button', { className: 'btn', textContent: 'Message', onclick: () => openThread(profs[i]) }))) : [el('p', { className: 'note', textContent: 'No friends yet. Star someone in a chat, or by username above. When they star you back, they appear here.' })]));
+  $('fReqList').replaceChildren(...req.map((i) => row(profs[i], el('button', { className: 'btn', textContent: 'Star back', onclick: async () => { await starUser(i); loadFriends(); } }))));
+  $('fReq').hidden = !req.length;
+  $('fWait').replaceChildren(...wait.map((i) => row(profs[i])));
+  $('fWaitBox').hidden = !wait.length;
+  $('reqCount').textContent = req.length; $('reqCount').hidden = !req.length;
+}
+$('fgo').onclick = async () => {
+  const q = $('fsearch').value.trim().toLowerCase().replace(/^@/, ''); if (!q) return;
+  const { data } = await sb.from('profiles').select('id,username').eq('username', q).maybeSingle();
+  if (!data) { $('fmsg').textContent = 'Nobody with that username.'; return; }
+  if (data.id === me.id) { $('fmsg').textContent = 'That is you.'; return; }
+  await starUser(data.id); $('fsearch').value = '';
+  $('fmsg').textContent = (await isMutual(data.id)) ? 'You are friends now.' : 'Starred @' + data.username + '. When they star you back, you can message.'; loadFriends();
+};
+
+// ---- messages with friends ----
+function bubble(m) { return el('div', { className: 'm ' + (m.from_id === me.id ? 'me' : 'them'), textContent: m.body }); }
+async function openThread(p) {
+  openFriend = p; $('hubFriends').hidden = true; $('thread').hidden = false;
+  $('thName').textContent = '@' + p.username; $('thAv').replaceChildren(avatar(p.avatar_url, p.username));
+  const [{ data: posts }, { data: msgs }] = await Promise.all([
+    sb.from('posts').select('*').eq('user_id', p.id).order('created_at', { ascending: false }).limit(12),
+    sb.from('messages').select('*').or('and(from_id.eq.' + me.id + ',to_id.eq.' + p.id + '),and(from_id.eq.' + p.id + ',to_id.eq.' + me.id + ')').order('created_at', { ascending: true }).limit(100)
+  ]);
+  $('thPosts').replaceChildren(...(posts || []).map((x) => el('figure', {}, el('img', { src: x.image_url, alt: '', loading: 'lazy' }), el('figcaption', { textContent: x.caption || '' }))));
+  $('thPosts').hidden = !(posts && posts.length);
+  const box = $('thMsgs'); box.replaceChildren(...(msgs || []).map(bubble)); box.scrollTop = box.scrollHeight;
+}
+$('thBack').onclick = () => { $('thread').hidden = true; $('hubFriends').hidden = false; openFriend = null; loadFriends(); };
+$('thForm').onsubmit = async (e) => {
+  e.preventDefault(); const body = $('thTxt').value.trim(); if (!body || !openFriend) return;
+  $('thTxt').value = '';
+  const { data, error } = await sb.from('messages').insert({ from_id: me.id, to_id: openFriend.id, body }).select().single();
+  if (error) { $('thMsgs').append(el('div', { className: 'm sys', textContent: 'Could not send. You must both have starred each other.' })); return; }
+  $('thMsgs').append(bubble(data)); $('thMsgs').scrollTop = $('thMsgs').scrollHeight;
+};
+function subscribeMessages() {
+  if (msgChan || !me) return;
+  msgChan = sb.channel('msgs-' + me.id).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: 'to_id=eq.' + me.id }, (pl) => {
+    const m = pl.new;
+    if (openFriend && m.from_id === openFriend.id && !$('thread').hidden) { $('thMsgs').append(bubble(m)); $('thMsgs').scrollTop = $('thMsgs').scrollHeight; }
+    else { $('reqCount').hidden = false; $('reqCount').textContent = '•'; }
+  }).subscribe();
+}
+
+// ================= settings, device pickers, flip camera =================
+const prefs = (() => { try { return JSON.parse(localStorage.getItem('hooki_prefs') || '{}'); } catch { return {}; } })();
+const savePrefs = () => { try { localStorage.setItem('hooki_prefs', JSON.stringify(prefs)); } catch {} };
+let facing = prefs.facing || 'user', audioCtx = null, gainNode = null, rawMic = null;
+const camOn = () => $('cam').getAttribute('aria-pressed') !== 'false';
+const micOn = () => $('mic').getAttribute('aria-pressed') !== 'false';
+
+function applyMirror() { $('local').classList.toggle('rear', facing === 'environment' || prefs.mirror === false); }
+function videoSender() { return pc && pc.getSenders().find((s) => s.track && s.track.kind === 'video'); }
+function audioSender() { return pc && pc.getSenders().find((s) => s.track && s.track.kind === 'audio'); }
+
+async function useVideo(constraint) {
+  const s = await navigator.mediaDevices.getUserMedia({ video: constraint });
+  const nt = s.getVideoTracks()[0]; nt.enabled = camOn();
+  if (!localStream) localStream = new MediaStream();
+  localStream.getVideoTracks().forEach((t) => { localStream.removeTrack(t); t.stop(); });
+  localStream.addTrack(nt);
+  const snd = videoSender(); if (snd) await snd.replaceTrack(nt);
+  $('local').srcObject = localStream; $('selfBox').style.display = 'block'; applyMirror();
+  return nt;
+}
+async function flipCamera() {
+  const next = facing === 'user' ? 'environment' : 'user';
+  try { await useVideo({ facingMode: { exact: next } }); }
+  catch { try { await useVideo({ facingMode: next }); } catch { sys('Could not switch the camera.'); return; } }
+  facing = next; prefs.facing = next; prefs.camId = ''; savePrefs(); applyMirror(); listDevices();
+}
+async function useMic(deviceId) {
+  const s = await navigator.mediaDevices.getUserMedia({ audio: deviceId ? { deviceId: { exact: deviceId } } : true });
+  rawMic = s.getAudioTracks()[0];
+  let track = rawMic;
+  // a gain stage lets "Your voice level" turn your own microphone down or up
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const src = audioCtx.createMediaStreamSource(new MediaStream([rawMic]));
+    gainNode = audioCtx.createGain(); gainNode.gain.value = (prefs.gain == null ? 100 : prefs.gain) / 100;
+    const dest = audioCtx.createMediaStreamDestination(); src.connect(gainNode); gainNode.connect(dest);
+    track = dest.stream.getAudioTracks()[0];
+  } catch { gainNode = null; }
+  track.enabled = micOn();
+  if (!localStream) localStream = new MediaStream();
+  localStream.getAudioTracks().forEach((t) => { localStream.removeTrack(t); t.stop(); });
+  localStream.addTrack(track);
+  const snd = audioSender(); if (snd) await snd.replaceTrack(track);
+}
+
+function fillSel(sel, list, cur, label) {
+  if (!list.length) { const o = document.createElement('option'); o.textContent = 'None found'; sel.replaceChildren(o); sel.disabled = true; return; }
+  sel.disabled = false;
+  sel.replaceChildren(...list.map((d, i) => { const o = document.createElement('option'); o.value = d.deviceId; o.textContent = d.label || (label + ' ' + (i + 1)); if (d.deviceId === cur) o.selected = true; return o; }));
+}
+async function listDevices() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+  const ds = await navigator.mediaDevices.enumerateDevices();
+  const vt = localStream && localStream.getVideoTracks()[0];
+  const vcur = vt && vt.getSettings ? vt.getSettings().deviceId : '';
+  const at = rawMic || (localStream && localStream.getAudioTracks()[0]);
+  const acur = at && at.getSettings ? at.getSettings().deviceId : '';
+  const cams = ds.filter((d) => d.kind === 'videoinput');
+  fillSel($('selCam'), cams, prefs.camId || vcur, 'Camera');
+  fillSel($('selMic'), ds.filter((d) => d.kind === 'audioinput'), prefs.micId || acur, 'Microphone');
+  const outs = ds.filter((d) => d.kind === 'audiooutput');
+  $('spkBox').hidden = !('setSinkId' in HTMLMediaElement.prototype) || !outs.length;
+  fillSel($('selSpk'), outs, prefs.spkId, 'Speaker');
+  $('flipBtn').hidden = !(vt && (cams.length > 1 || matchMedia('(pointer:coarse)').matches));
+}
+$('setBtn').onclick = async () => { $('settings').hidden = false; await listDevices(); };
+$('setClose').onclick = () => { $('settings').hidden = true; };
+$('settings').addEventListener('click', (e) => { if (e.target === $('settings')) $('settings').hidden = true; });
+$('flipBtn').onclick = flipCamera; $('flipBtn2').onclick = flipCamera;
+$('selCam').onchange = async (e) => { try { await useVideo({ deviceId: { exact: e.target.value } }); prefs.camId = e.target.value; savePrefs(); $('setNote').textContent = ''; } catch { $('setNote').textContent = 'Could not use that camera.'; } };
+$('selMic').onchange = async (e) => { try { await useMic(e.target.value); prefs.micId = e.target.value; savePrefs(); $('setNote').textContent = ''; } catch { $('setNote').textContent = 'Could not use that microphone.'; } };
+$('selSpk').onchange = async (e) => { try { await $('remote').setSinkId(e.target.value); prefs.spkId = e.target.value; savePrefs(); } catch { $('setNote').textContent = 'Could not use that speaker.'; } };
+$('vol').oninput = (e) => { $('remote').volume = e.target.value / 100; $('volNum').textContent = e.target.value + '%'; prefs.vol = +e.target.value; savePrefs(); };
+$('micGain').oninput = (e) => {
+  prefs.gain = +e.target.value; savePrefs(); $('gainNum').textContent = e.target.value + '%';
+  if (!gainNode && localStream && localStream.getAudioTracks().length) useMic(prefs.micId).catch(() => {});
+  if (gainNode) gainNode.gain.value = prefs.gain / 100;
+};
+$('mirror').onchange = (e) => { prefs.mirror = e.target.checked; savePrefs(); applyMirror(); };
+// restore saved settings
+if (prefs.vol != null) { $('vol').value = prefs.vol; $('volNum').textContent = prefs.vol + '%'; $('remote').volume = prefs.vol / 100; }
+if (prefs.gain != null) { $('micGain').value = prefs.gain; $('gainNum').textContent = prefs.gain + '%'; }
+if (prefs.mirror === false) $('mirror').checked = false;
+applyMirror();
+if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', () => { if (!$('settings').hidden) listDevices(); });
+
+initAuth();
+</script>
+</body>
+</html>
